@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Elyndra: O Último Eco</title>
+<meta name="claude:search" content="Jogo Metroidvania 2D em português, jogável no navegador por teclado, toque ou controle. O jogador guia Nym, uma pequena criatura de máscara clara e capa laranja, por onze regiões interligadas em escala de inseto, com chefes, amuletos, comércio de cogumelos, missões, mapa e três finais. Visual de fantasia sombria desenhado à mão.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0c0a10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='13' ry='15' fill='%238c8074'/%3E%3Cellipse cx='16' cy='16' rx='9' ry='11' fill='%2317131c'/%3E%3Cpath d='M16 7l5 9-5 9-5-9z' fill='%238fd6cf'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Elyndra">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Metroidvania 2D original: guie Nym por onze regiões de um mundo que esqueceu de si.">
+<meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="jogo"></canvas>
+<div id="topo"><button id="bMapa" aria-label="Mapa e bolsa"><svg viewBox="0 0 24 24"><path d="M3 6l6-2.500 6 2.500 6-2.500v14.500L15 20.500 9 18l-6 2.500z"/><path d="M9 3.500V18M15 6v14.500"/></svg></button><button id="bPausa" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<div id="toque"></div>
+<div id="dialogo"><div class="dcx"><div class="dnm"><b id="dlgNome"></b><small id="dlgTit"></small></div><canvas id="dlgRet" width="224" height="224"></canvas><div class="dtx"><p id="dlgTxt" aria-live="polite"></p><div id="dlgOps"></div></div><i id="dlgSeta"></i></div></div>
+<button id="pular">Pular</button>
+<div id="ui"></div>
+<div id="avisos"></div>
+<div class="placa" id="legenda" role="status"></div>
+<div class="placa" id="dica" role="status"></div>
+<div class="placa" id="cartaz"></div>
+<div id="gravando"><i></i><span></span></div>
+<div id="carga"><svg viewBox="0 0 64 84" fill="none"><path d="M18 2Q32 24 46 2" stroke="#6b4a2c" stroke-width="4"/><ellipse cx="32" cy="50" rx="25" ry="30" fill="#8c8074" stroke="#0c0a10" stroke-width="3"/><ellipse cx="32" cy="50" rx="18" ry="22" fill="#17131c"/><path d="M32 33l10 17-10 17-10-17z" fill="#8fd6cf"/></svg><p>Elyndra</p><div class="barra"><i></i></div></div>
+<noscript>Elyndra precisa de JavaScript para funcionar.</noscript>
+<div id="guia" hidden><div>
+<img src="icone-180.png" alt="">
+<h1>Elyndra</h1>
+<p>Coloque o jogo na tela de início para jogar em tela cheia e sem internet.</p>
+<ol>
+<li>Abra esta página no <b>Safari</b>.</li>
+<li>Toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>. Se ele não aparecer, toque antes nos três pontos (<b>…</b>).</li>
+<li>Role e escolha <b>Adicionar à Tela de Início</b>. Se houver a opção “Abrir como App”, deixe ligada.</li>
+<li>Abra pelo ícone novo, <b>com internet</b> na primeira vez, e espere o aviso “Pronto para jogar sem internet”.</li>
+</ol>
+<p>Comece a jornada só depois de instalar: o progresso feito aqui no Safari não passa sozinho para o ícone.</p>
+<button id="guiaJa">Jogar aqui no navegador</button>
+</div></div>
+<script>
+(function () {
+  var guia = document.getElementById('guia'),
+    ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || /[?&]guia\b/.test(location.search),
+    app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches,
+    barra = document.querySelector('#carga .barra i'),
+    titulo = document.querySelector('#carga p');
+  window.elyndraGuia = function () { guia.hidden = false; guia.scrollTop = 0; };
+  document.getElementById('guiaJa').onclick = function () { guia.hidden = true; };
+  // toques no guia não chegam ao jogo que está atrás
+  ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'click'].forEach(function (t) { guia.addEventListener(t, function (e) { e.stopPropagation(); }); });
+  if (ios && !app && window.top === window) window.elyndraGuia();
+  function falhou(e) {
+    console.error(e);
+    titulo.innerHTML = '<span style="display:block;font:18px/1.5 Georgia,serif;text-align:center;max-width:420px">O jogo não terminou de baixar. Confira a internet e toque para tentar de novo.</span>';
+    document.getElementById('carga').onclick = function () { location.reload(); };
+  }
+  // baixa as imagens com andamento e só então liga o jogo
+  fetch('imagens.bin').then(function (r) {
+    if (!r.ok) throw Error(r.status);
+    var total = +r.headers.get('content-length') || 0;
+    if (!r.body || !total) return r.arrayBuffer().then(function (b) { return [b]; });
+    var l = r.body.getReader(), P = [], n = 0;
+    return (function mais() {
+      return l.read().then(function (q) {
+        if (q.done) return P;
+        P.push(q.value); n += q.value.length;
+        barra.style.width = Math.min(100, Math.round(n / total * 100)) + '%';
+        return mais();
+      });
+    })();
+  }).then(function (P) {
+    var tudo = new Blob(P);
+    return tudo.slice(0, 4).arrayBuffer().then(function (b) {
+      var t = new DataView(b).getUint32(0, true);
+      return tudo.slice(4, 4 + t).text().then(function (j) {
+        window.__R = {};
+        JSON.parse(j).forEach(function (q) { window.__R[q[0]] = URL.createObjectURL(tudo.slice(4 + t + q[1], 4 + t + q[1] + q[2], 'image/webp')); });
+        barra.style.width = '0';
+        var s = document.createElement('script');
+        s.src = 'app.js'; s.onerror = falhou;
+        document.body.appendChild(s);
+      });
+    });
+  }).catch(falhou);
+})();
+</script>
+</body>
+</html>
