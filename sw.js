@@ -1,6 +1,6 @@
 // Elyndra para iPhone, sem internet. Guarda o jogo inteiro na primeira visita; depois responde sempre do que está guardado.
 // As jornadas ficam no IndexedDB e nunca passam por aqui.
-const CARIMBO = '2.1.0-ec1d8a5392',
+const CARIMBO = '2.1.2-f50f1b0914',
   PREFIXO = 'iphone-elyndra-', // próprio: outros jogos no mesmo endereço não se misturam
   CACHE = PREFIXO + CARIMBO,
   ARQUIVOS = ['index.html', 'app.js', 'estilo.css', 'imagens.bin', 'manifest.json', 'icone-180.png', 'icone-192.png', 'icone-512.png'];

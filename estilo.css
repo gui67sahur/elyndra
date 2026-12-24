@@ -425,6 +425,46 @@ body[data-modo='toque'] #gravando {
   justify-content: center;
 }
 
+/* editor de posição: a barra fica por cima dos botões e sempre dentro da tela */
+#toque .edbar {
+  position: absolute;
+  z-index: 2;
+  top: calc(10px + var(--st));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94vw;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(23, 19, 28, 0.94);
+  pointer-events: auto;
+}
+#toque .edbar .f {
+  min-height: 44px;
+  padding: 8px 18px;
+  touch-action: manipulation;
+}
+
+/* joystick */
+.bt.fora {
+  display: none;
+}
+.bt-joy,
+.bt-joy.press {
+  background: rgba(36, 30, 43, 0.4);
+}
+.bt-joy i {
+  position: absolute;
+  inset: 27%;
+  border-radius: 50%;
+  background: rgba(217, 195, 176, 0.55);
+  border: 2px solid rgba(243, 227, 207, 0.85);
+}
+.bt-joy.press i {
+  background: rgba(180, 83, 42, 0.85);
+}
+
 /* Diálogos. Quatro vozes, quatro aparências:
    .fala (alguém fala) · .pensa (Nym lembra ou percebe) · .registro (texto antigo, em papel) · .chefe (vozes dos guardiões) */
 #dialogo {
